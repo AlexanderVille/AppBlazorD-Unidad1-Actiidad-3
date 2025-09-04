@@ -1,0 +1,60 @@
+﻿@inject NavigationManager navigationManager
+@inject LibroService libroService
+<h2>@titulo</h2>
+<EditForm Model="@oLibroFormCLS" OnValidSubmit="@guardar">
+    <DataAnnotationsValidator/>
+    <div class="mt-3">
+    <label>Id Libro</label>
+        <InputNumber class="form-control" @bind-Value="oLibroFormCLS.idLibro" />
+        <ValidationMessage for="(() => oLibroFormCLS.idLibro)" />
+    </div>
+
+    <div class="mt-3">
+        <label>Titulo</label>
+        <InputText class="form-control" @bind-Value="oLibroFormCLS.titulo" />
+        <ValidationMessage For="() => oLibroFormCLS.titulo" />
+
+    </div>
+
+    <div class="mt-3">
+        <label>Resumen</label>
+        <InputText class="form-control" @bind-Value="oLibroFormCLS.resumen" />
+        <ValidationMessage For="() => oLibroFormCLS.resumen" />
+    </div>
+    <div class="mt-3">
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <button class="btn btn-danger" @onclick="@regresar" >Regresar</button>
+    </div>
+    </EditForm>
+
+@code {
+    public LibroFormCLS oLibroFormCLS { get; set; } = new LibroFormCLS();
+
+    [Parameter]
+    public int idlibro{ get; set; }
+
+    public string titulo { get; set; } = "";
+
+    protected override Task OnInitializedAsync()
+    {
+        if (idlibro == 0) titulo = "Agregar Libro";
+        else
+        {
+            titulo = "Editar Libro";
+            oLibroFormCLS = libroService.recuperarLibroPorId(idlibro);
+        }
+        return base.OnInitializedAsync();
+    }
+    private void guardar()
+    {
+        if(titulo == "Agregar Libro")
+        {
+            libroService.guardarLibro(oLibroFormCLS);
+            navigationManager.NavigateTo("libro");
+        }
+    }
+        private void regresar()
+        {
+            navigationManager.NavigateTo("libro");
+        }
+    }
